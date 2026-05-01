@@ -1,0 +1,145 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&display=swap');
+
+@import "tailwindcss";
+@config "../tailwind.config.ts";
+
+/* Palladia design system — matte obsidian + sand-gold + graphite */
+
+@layer base {
+  :root {
+    /* Obsidian core */
+    --background: 220 18% 5%;
+    --foreground: 38 25% 88%;
+
+    --obsidian: 222 20% 4%;
+    --obsidian-deep: 222 24% 3%;
+    --graphite: 220 12% 11%;
+    --graphite-soft: 220 10% 16%;
+    --graphite-glass: 220 14% 14%;
+
+    /* Sand-gold accents */
+    --gold: 38 48% 64%;
+    --gold-soft: 38 35% 72%;
+    --gold-deep: 36 42% 48%;
+    --gold-foreground: 222 24% 4%;
+
+    --card: 220 14% 9%;
+    --card-foreground: 38 25% 88%;
+    --popover: 220 16% 7%;
+    --popover-foreground: 38 25% 88%;
+
+    --primary: 38 48% 64%;
+    --primary-foreground: 222 24% 4%;
+    --secondary: 220 12% 12%;
+    --secondary-foreground: 38 25% 88%;
+    --muted: 220 10% 14%;
+    --muted-foreground: 38 12% 62%;
+    --accent: 38 48% 64%;
+    --accent-foreground: 222 24% 4%;
+    --destructive: 0 60% 45%;
+    --destructive-foreground: 38 25% 92%;
+    --border: 220 12% 18%;
+    --input: 220 12% 14%;
+    --ring: 38 48% 64%;
+    --radius: 0.25rem;
+
+    /* Gradients & effects */
+    --gradient-fog: radial-gradient(ellipse at center, hsl(220 18% 8% / 0) 0%, hsl(220 20% 4% / 0.85) 70%, hsl(222 24% 3%) 100%);
+    --gradient-gold: linear-gradient(135deg, hsl(var(--gold-soft)) 0%, hsl(var(--gold)) 50%, hsl(var(--gold-deep)) 100%);
+    --gradient-glass: linear-gradient(180deg, hsl(220 14% 14% / 0.55) 0%, hsl(220 14% 8% / 0.65) 100%);
+    --shadow-gold: 0 0 40px hsl(38 48% 64% / 0.18), 0 0 1px hsl(38 48% 64% / 0.6);
+    --shadow-elev: 0 30px 80px -20px hsl(0 0% 0% / 0.7);
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html, body, #root { @apply bg-background text-foreground; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+    background: hsl(var(--obsidian-deep));
+    overflow-x: hidden;
+  }
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Sora', system-ui, sans-serif;
+    font-weight: 300;
+    letter-spacing: -0.015em;
+  }
+}
+
+@layer utilities {
+  .text-gold { color: hsl(var(--gold)); }
+  .bg-gold { background: hsl(var(--gold)); }
+  
+  .font-serif-accent {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 300;
+    font-style: italic;
+    letter-spacing: -0.02em;
+  }
+
+  /* Cinematic God Ray Effect — contained */
+  .god-ray {
+    position: absolute;
+    top: -20%;
+    left: 10%;
+    width: 80%;
+    height: 120%;
+    background: radial-gradient(ellipse at 50% 30%, hsl(var(--gold) / 0.08) 0%, transparent 65%);
+    filter: blur(60px);
+    pointer-events: none;
+    z-index: 1;
+    animation: ray-pulse 12s ease-in-out infinite;
+  }
+
+  @keyframes ray-pulse {
+    0%, 100% { opacity: 0.3; transform: rotate(-15deg) scale(1); }
+    50% { opacity: 0.6; transform: rotate(-12deg) scale(1.1); }
+  }
+
+  .drop-cap::first-letter {
+    float: left;
+    font-family: 'Fraunces', serif;
+    font-size: 4.8rem;
+    line-height: 1;
+    padding-top: 4px;
+    padding-right: 12px;
+    padding-left: 3px;
+    color: hsl(var(--gold));
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .vertical-rl { writing-mode: vertical-rl; }
+  .tracking-wider-4 { letter-spacing: 0.5em; }
+  .leading-tightest { line-height: 0.85; }
+  
+  .mag-columns {
+    column-count: 1;
+    column-gap: 2rem;
+  }
+  @media (min-width: 768px) {
+    .mag-columns { column-count: 2; }
+  }
+
+  /* Award-Winning Perspective */
+  .perspective-1000 {
+    perspective: 1000px;
+    transform-style: preserve-3d;
+  }
+
+  /* Floating UI Depth Shadow */
+  .depth-shadow {
+    box-shadow: 
+      0 10px 30px -10px rgba(0,0,0,0.5),
+      0 20px 60px -20px rgba(0,0,0,0.3);
+  }
+
+  /* Premium Motion timing */
+  .transition-premium {
+    transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
