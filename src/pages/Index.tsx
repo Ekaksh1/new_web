@@ -1,10 +1,22 @@
 import { useEffect, useRef, useState } from "react";
+import type { ComponentType } from "react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
+import type { MotionValue } from "framer-motion";
 import { Scene } from "@/scene/Scene";
 import { PalladiaFooter } from "@/components/PalladiaFooter";
 import { ScrollCtx } from "@/scene/scrollContext";
 import { ShieldCheck, Radar, Brain, Fingerprint, Lock, Cpu, KeyRound, ChevronDown } from "lucide-react";
 import { useMouse } from "@/context/MouseContext";
+
+type SceneItem = {
+  id: number;
+  kicker: string;
+  icon: ComponentType<{ className?: string }>;
+  title: string;
+  accent: string;
+  body: string;
+  detail: { label: string; value: string };
+};
 
 const SCENES = [
   {
@@ -58,7 +70,7 @@ const SCENES = [
   },
 ];
 
-const Hero = ({ progress }: { progress: any }) => {
+const Hero = ({ progress }: { progress: MotionValue<number> }) => {
   const { springX, springY } = useMouse();
   const titleY = useTransform(progress, [0, 0.12], [0, -120]);
   const titleOpacity = useTransform(progress, [0, 0.08], [1, 0]);
@@ -68,7 +80,7 @@ const Hero = ({ progress }: { progress: any }) => {
   const rotateY = useTransform(springX, [-1, 1], [-3, 3]);
 
   return (
-    <section className="h-screen w-full flex items-center justify-center relative overflow-hidden pointer-events-none sticky top-0 z-20">
+    <section className="h-screen w-full flex items-center justify-center overflow-hidden pointer-events-none sticky top-0 z-20">
       <motion.div 
         style={{ y: titleY, opacity: titleOpacity, scale: titleScale, rotateX, rotateY }}
         className="flex flex-col items-center gap-8 perspective-1000"
@@ -122,7 +134,7 @@ const Hero = ({ progress }: { progress: any }) => {
   );
 };
 
-const Section = ({ s, i, active, progress }: { s: any, i: number, active: number, progress: any }) => {
+const Section = ({ s, i, active, progress }: { s: SceneItem, i: number, active: number, progress: MotionValue<number> }) => {
   const { springX, springY } = useMouse();
   const isActive = i === active;
   const isEven = i % 2 === 0;
@@ -179,7 +191,7 @@ const Section = ({ s, i, active, progress }: { s: any, i: number, active: number
               }}
               className="flex items-center gap-4 origin-left pointer-events-auto cursor-none"
             >
-              <div className="h-[2px] w-16 bg-gold" />
+              <div className="h-0.5 w-16 bg-gold" />
               <span className="font-display text-[13px] text-gold uppercase">{s.kicker}</span>
             </motion.div>
 
@@ -265,6 +277,7 @@ export default function Index() {
   const progressValue = useMotionValue(0);
   const progressRef = useRef({ current: 0 });
   const [active, setActive] = useState(0);
+  const activeRef = useRef(0);
 
   useEffect(() => {
     let raf = 0;
@@ -280,18 +293,24 @@ export default function Index() {
         
         // Narrative mapping: 0-15% is Hero, 15-100% is Scenes
         if (p < 0.08) {
-          setActive(-1);
+          if (activeRef.current !== -1) {
+            activeRef.current = -1;
+            setActive(-1);
+          }
         } else {
           const sceneP = (p - 0.08) / 0.92;
           const idx = Math.min(SCENES.length - 1, Math.floor(sceneP * SCENES.length));
-          setActive(idx);
+          if (activeRef.current !== idx) {
+            activeRef.current = idx;
+            setActive(idx);
+          }
         }
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
-  }, []);
+  }, [progressValue]);
 
   return (
     <ScrollCtx.Provider value={{ progress: progressRef.current }}>

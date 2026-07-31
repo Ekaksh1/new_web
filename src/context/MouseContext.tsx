@@ -1,11 +1,11 @@
-import React, { createContext, useContext, useEffect, useRef } from "react";
-import { useMotionValue, useSpring } from "framer-motion";
+import React, { createContext, useContext, useEffect } from "react";
+import { useMotionValue, useSpring, type MotionValue } from "framer-motion";
 
 interface MouseContextType {
-  x: any;
-  y: any;
-  springX: any;
-  springY: any;
+  x: MotionValue<number>;
+  y: MotionValue<number>;
+  springX: MotionValue<number>;
+  springY: MotionValue<number>;
 }
 
 const MouseContext = createContext<MouseContextType | null>(null);

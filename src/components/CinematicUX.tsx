@@ -5,13 +5,14 @@ import { useMouse } from "@/context/MouseContext";
 export const CinematicUX = () => {
   const { springX, springY } = useMouse();
   const [isPointer, setIsPointer] = useState(false);
-  const [velocity, setVelocity] = useState(0);
   const lastPos = useRef({ x: 0, y: 0 });
   const lastTime = useRef(performance.now());
+  const pointerState = useRef(false);
 
   // Cursor coordinates in pixels
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
+  const velocity = useMotionValue(0);
   
   const smoothX = useSpring(cursorX, { damping: 25, stiffness: 250 });
   const smoothY = useSpring(cursorY, { damping: 25, stiffness: 250 });
@@ -24,7 +25,7 @@ export const CinematicUX = () => {
       const dy = e.clientY - lastPos.current.y;
       
       const v = Math.sqrt(dx * dx + dy * dy) / dt;
-      setVelocity(Math.min(v, 2)); // Cap for aesthetic reasons
+      velocity.set(Math.min(v, 2)); // Cap for aesthetic reasons
 
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
@@ -33,21 +34,27 @@ export const CinematicUX = () => {
       lastTime.current = now;
 
       const target = e.target as HTMLElement;
-      setIsPointer(
-        window.getComputedStyle(target).cursor === "pointer" ||
-        target.tagName === "A" ||
-        target.tagName === "BUTTON"
+      const nextIsPointer = Boolean(
+        target?.closest?.("a, button, [role='button'], [data-pointer='true']") ||
+        target?.tagName === "A" ||
+        target?.tagName === "BUTTON"
       );
+
+      if (nextIsPointer !== pointerState.current) {
+        pointerState.current = nextIsPointer;
+        setIsPointer(nextIsPointer);
+      }
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
+    window.addEventListener("pointermove", handleMouseMove, { passive: true });
+    return () => window.removeEventListener("pointermove", handleMouseMove);
+  }, [cursorX, cursorY, velocity]);
 
   // "Eye" dilation and elongation based on velocity
-  const scaleX = useTransform(smoothX, (v) => 1 + velocity * 0.5);
-  const scaleY = useTransform(smoothY, (v) => 1 - velocity * 0.2);
-  const rotate = useTransform(smoothX, (v) => velocity * 15);
+  const scaleX = useTransform(velocity, (v) => 1 + v * 0.5);
+  const scaleY = useTransform(velocity, (v) => 1 - v * 0.2);
+  const rotate = useTransform(velocity, (v) => v * 15);
+  const trailOpacity = useTransform(velocity, (v) => (v > 0.5 ? 0.4 : 0));
 
   return (
     <>
@@ -88,7 +95,7 @@ export const CinematicUX = () => {
 
         {/* Velocity Trail (Optional but adds character) */}
         <motion.div 
-          animate={{ opacity: velocity > 0.5 ? 0.4 : 0 }}
+          style={{ opacity: trailOpacity }}
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-gold/30 blur-sm"
         />
       </motion.div>

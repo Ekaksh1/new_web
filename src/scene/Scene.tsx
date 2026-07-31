@@ -17,7 +17,7 @@ export function Scene() {
         scene.fog = new THREE.FogExp2("#06070a", 0.022);
         gl.setClearColor("#06070a", 1);
       }}
-      dpr={[1, 1.75]}
+      dpr={[1, 1.35]}
     >
       <Suspense fallback={null}>
         <ambientLight intensity={0.25} color="#d6b674" />
